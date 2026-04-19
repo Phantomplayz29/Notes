@@ -1,0 +1,483 @@
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f0;color:#333;min-height:600px}
+
+.screen{display:none;flex-direction:column;min-height:600px}
+.screen.active{display:flex}
+
+/* ── TOP BAR ── */
+.topbar{background:#fff;border-bottom:1px solid #e0e0d8;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;user-select:none}
+.topbar-logo{font-size:15px;font-weight:600;color:#444;display:flex;align-items:center;gap:7px;cursor:default}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:#6b9e6b;flex-shrink:0}
+.tnav-row{display:flex;gap:2px;flex-wrap:wrap}
+.tnav{padding:5px 11px;border-radius:6px;font-size:12px;color:#666;cursor:pointer;border:none;background:none;font-family:inherit;transition:background .15s}
+.tnav:hover{background:#f0f0ea}
+.tnav.act{background:#eef3ee;color:#3a6a3a;font-weight:600}
+.av-btn{width:30px;height:30px;border-radius:50%;background:#d9e8d9;border:none;cursor:pointer;font-size:12px;font-weight:700;color:#3a6a3a;flex-shrink:0}
+
+/* ── MAIN LAYOUT ── */
+.main{display:flex;flex:1;max-width:900px;width:100%;margin:0 auto;padding:18px 14px;gap:18px;align-items:flex-start}
+.sidebar{width:190px;flex-shrink:0}
+.sb-label{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.8px;margin:0 0 6px 4px;margin-top:16px}
+.sb-label:first-child{margin-top:0}
+.sb-item{padding:7px 10px;border-radius:6px;font-size:13px;color:#555;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s}
+.sb-item:hover{background:#eaeae4}
+.sb-item.act{background:#eef3ee;color:#3a6a3a;font-weight:600}
+.content{flex:1;min-width:0}
+
+/* ── PANELS ── */
+.panel{display:none}
+.panel.show{display:block}
+
+/* ── STAT ROW ── */
+.stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat-box{background:#fff;border:1px solid #e4e4de;border-radius:8px;padding:12px;text-align:center}
+.stat-num{font-size:20px;font-weight:700;color:#3a6a3a}
+.stat-lbl{font-size:11px;color:#aaa;margin-top:2px}
+
+/* ── CARD ── */
+.card{background:#fff;border:1px solid #e4e4de;border-radius:10px;padding:18px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:700;color:#333;margin-bottom:12px}
+
+/* ── QUOTE ── */
+.quote-card{background:#fafff8;border:1px solid #d8e8d8;border-radius:10px;padding:14px 18px;margin-bottom:14px;font-size:13px;color:#556655;line-height:1.6;font-style:italic}
+.quote-src{font-style:normal;font-size:11px;color:#aaa;margin-top:6px}
+
+/* ── TASKS ── */
+.task-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0ea;font-size:13px;color:#444;cursor:pointer}
+.task-item:last-child{border-bottom:none}
+.tcheck{width:15px;height:15px;border:1.5px solid #ccc;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.tcheck.done{background:#6b9e6b;border-color:#6b9e6b;color:#fff}
+.task-text.done{text-decoration:line-through;color:#bbb}
+.task-due{font-size:11px;color:#bbb;margin-left:auto;white-space:nowrap}
+
+/* ── SUBJECTS ── */
+.subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.subject-card{border:1px solid #e0e0da;border-radius:8px;padding:12px 12px 12px 16px;cursor:pointer;transition:border-color .15s;position:relative;overflow:hidden}
+.subject-card:hover{border-color:#b0c8b0}
+.sc-accent{position:absolute;left:0;top:0;width:4px;height:100%;border-radius:4px 0 0 4px}
+.sc-name{font-size:13px;font-weight:600;color:#333}
+.sc-pct{font-size:11px;color:#aaa;margin-top:2px}
+.pbar{background:#e8e8e4;border-radius:4px;height:4px;margin-top:8px;overflow:hidden}
+.pfill{height:100%;border-radius:4px}
+
+/* ── NOTES ── */
+.search-bar{width:100%;border:1px solid #e0e0da;border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;color:#333;background:#fafaf8;outline:none;margin-bottom:12px}
+.search-bar:focus{border-color:#9ab89a}
+.note-ta{width:100%;border:1px solid #e0e0da;border-radius:7px;padding:10px 12px;font-size:13px;font-family:inherit;color:#333;background:#fafaf8;outline:none;resize:none;height:90px;margin-bottom:8px}
+.note-ta:focus{border-color:#9ab89a}
+.btn-sm{padding:7px 14px;border-radius:6px;border:1px solid #c8d8c8;background:#fff;font-size:12px;font-family:inherit;color:#3a6a3a;cursor:pointer;font-weight:600}
+.btn-sm:hover{background:#eef3ee}
+.note-pill{background:#f5faf5;border:1px solid #dde8dd;border-radius:8px;padding:10px 13px;font-size:12px;color:#446644;line-height:1.5;margin-top:8px}
+.note-date{font-size:10px;color:#bbb;margin-top:3px}
+
+/* ── RESOURCES ── */
+.tab-row{display:flex;gap:0;margin-bottom:14px;border-bottom:1px solid #e8e8e4}
+.rtab{padding:8px 14px;font-size:12px;color:#888;cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
+.rtab.act{color:#3a6a3a;border-bottom-color:#6b9e6b;font-weight:600}
+.ri{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0ea;cursor:pointer}
+.ri:last-child{border-bottom:none}
+.ri-ic{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ri-name{font-size:13px;color:#333;font-weight:500}
+.ri-sub{font-size:11px;color:#aaa}
+
+/* ── UNLOCK FLASH (in-flow, not fixed) ── */
+#unlock-screen{background:#fff;align-items:center;justify-content:center;flex-direction:column;min-height:600px}
+.uf-icon{font-size:56px;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.uf-text{font-size:19px;font-weight:700;color:#5060c0;margin-top:14px}
+.uf-sub{font-size:13px;color:#aaa;margin-top:6px}
+
+/* ── CHAT SCREEN ── */
+#chat-screen{background:#fafaf8;min-height:600px}
+.chat-head{background:#fff;border-bottom:1px solid #e8e8e2;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ch-left{display:flex;align-items:center;gap:10px}
+.ch-av{width:34px;height:34px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av-pink{background:#ffe0ec}
+.av-blue{background:#e0e8ff}
+.ch-name{font-size:14px;font-weight:700;color:#333}
+.ch-sub{font-size:11px;color:#aaa}
+.back-btn{padding:6px 13px;border:1px solid #e0e0da;border-radius:6px;background:#fff;font-size:12px;color:#666;cursor:pointer;font-family:inherit}
+.back-btn:hover{background:#f5f5f0}
+.who-bar{background:#fff;border-bottom:1px solid #f0f0ea;padding:8px 16px;display:flex;gap:8px;align-items:center;font-size:12px;color:#aaa;flex-shrink:0}
+.who-pill{padding:4px 12px;border-radius:12px;border:1px solid #e0e0da;background:#fff;font-size:12px;color:#666;cursor:pointer;font-family:inherit}
+.wp-a.sel{background:#ffe8f2;border-color:#f0b0cc;color:#c0406a;font-weight:600}
+.wp-b.sel{background:#e8eeff;border-color:#b0bcf0;color:#4050c0;font-weight:600}
+
+.msgs-area{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:360px;background:#fafaf8}
+.msgs-area::-webkit-scrollbar{width:3px}
+.msgs-area::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+.date-sep{text-align:center;font-size:11px;color:#ccc;font-weight:600;margin:2px 0}
+.msg-row{display:flex;gap:6px;align-items:flex-end}
+.msg-row.right{flex-direction:row-reverse}
+.m-av{width:24px;height:24px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bubble{max-width:72%;padding:9px 13px;border-radius:16px;font-size:13px;line-height:1.5;word-break:break-word}
+.ba{background:#ffe8f2;color:#8a3050;border-bottom-left-radius:4px}
+.bb{background:#e8eeff;color:#303880;border-bottom-right-radius:4px}
+.b-time{font-size:10px;opacity:.5;margin-top:3px;display:block}
+.empty-msg{text-align:center;font-size:13px;color:#ccc;padding:30px 0}
+
+.eq-bar{background:#fff;border-top:1px solid #f0f0ea;padding:8px 14px;display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.eq{font-size:19px;cursor:pointer;transition:transform .1s;user-select:none;line-height:1}
+.eq:hover{transform:scale(1.3)}
+.inp-row{background:#fff;border-top:1px solid #eee;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-shrink:0}
+.c-inp{flex:1;border:1px solid #e0e0da;border-radius:20px;padding:9px 14px;font-size:13px;font-family:inherit;color:#333;outline:none;background:#fafaf8}
+.c-inp:focus{border-color:#9ab0e8}
+.send-b{width:36px;height:36px;border-radius:50%;border:none;background:#5060c0;color:#fff;font-size:15px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.send-b:hover{background:#3a4ab0}
+
+@media(max-width:540px){
+  .sidebar{display:none}
+  .tnav-row{gap:1px}
+  .tnav{padding:5px 8px;font-size:11px}
+  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .subject-grid{grid-template-columns:1fr}
+}
+</style>
+
+<!-- STUDY APP SCREEN -->
+<div id="study-screen" class="screen active">
+  <div class="topbar">
+    <div class="topbar-logo" id="logo" title="">
+      <span class="logo-dot"></span>StudyLeaf
+    </div>
+    <div class="tnav-row">
+      <button class="tnav act" onclick="showPanel('dashboard',this)">Dashboard</button>
+      <button class="tnav" onclick="showPanel('subjects',this)">Subjects</button>
+      <button class="tnav" onclick="showPanel('notes',this)">Notes</button>
+      <button class="tnav" onclick="showPanel('resources',this)">Resources</button>
+    </div>
+    <button class="av-btn" id="av-btn" onclick="avClick()">S</button>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <div class="sb-label">Overview</div>
+      <div class="sb-item act" onclick="showPanel('dashboard')">📊 Dashboard</div>
+      <div class="sb-item" onclick="showPanel('subjects')">📚 Subjects</div>
+      <div class="sb-item" onclick="showPanel('notes')">📝 My Notes</div>
+      <div class="sb-label">Tools</div>
+      <div class="sb-item" onclick="showPanel('resources')">🔗 Resources</div>
+      <div class="sb-item">📅 Schedule</div>
+      <div class="sb-item">📈 Progress</div>
+      <div class="sb-label">Settings</div>
+      <div class="sb-item" id="settings-item" onclick="settingsClick()">⚙️ Settings</div>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div id="panel-dashboard" class="panel show">
+        <div class="stat-row">
+          <div class="stat-box" id="stat-tasks" onclick="statClick('tasks')"><div class="stat-num">14</div><div class="stat-lbl">Tasks done</div></div>
+          <div class="stat-box" id="stat-streak" onclick="statClick('streak')"><div class="stat-num">6</div><div class="stat-lbl">Day streak</div></div>
+          <div class="stat-box" id="stat-score" onclick="statClick('score')"><div class="stat-num">83%</div><div class="stat-lbl">Avg score</div></div>
+        </div>
+        <div class="quote-card" id="dquote">Loading...</div>
+        <div class="card">
+          <div class="card-title">Today's tasks</div>
+          <div id="task-list"></div>
+        </div>
+      </div>
+
+      <!-- SUBJECTS -->
+      <div id="panel-subjects" class="panel">
+        <div class="card">
+          <div class="card-title">My subjects</div>
+          <div class="subject-grid" id="subj-grid"></div>
+        </div>
+      </div>
+
+      <!-- NOTES -->
+      <div id="panel-notes" class="panel">
+        <div class="card">
+          <div class="card-title">Quick notes</div>
+          <input class="search-bar" id="nsearch" placeholder="Search notes..." oninput="filterNotes()"/>
+          <textarea class="note-ta" id="note-ta" placeholder="Write something..."></textarea>
+          <button class="btn-sm" onclick="saveNote()">Save note</button>
+          <div id="notes-list"></div>
+        </div>
+      </div>
+
+      <!-- RESOURCES -->
+      <div id="panel-resources" class="panel">
+        <div class="card">
+          <div class="card-title">Study resources</div>
+          <div class="tab-row">
+            <button class="rtab act" onclick="resTab(this,'rlinks')">Links</button>
+            <button class="rtab" onclick="resTab(this,'rfiles')">Files</button>
+            <button class="rtab" onclick="resTab(this,'rvideos')">Videos</button>
+          </div>
+          <div id="rlinks">
+            <div class="ri"><div class="ri-ic" style="background:#e8f0fe">📄</div><div><div class="ri-name">Khan Academy – Calculus</div><div class="ri-sub">khanacademy.org</div></div></div>
+            <div class="ri"><div class="ri-ic" style="background:#fce8e6">📕</div><div><div class="ri-name">Crash Course History</div><div class="ri-sub">youtube.com</div></div></div>
+            <div class="ri"><div class="ri-ic" style="background:#e6f4ea">📗</div><div><div class="ri-name">Quizlet – Biology deck</div><div class="ri-sub">quizlet.com</div></div></div>
+          </div>
+          <div id="rfiles" style="display:none">
+            <div class="ri"><div class="ri-ic" style="background:#fef7e0">📋</div><div><div class="ri-name">Chemistry Notes Q2.pdf</div><div class="ri-sub">Uploaded Mar 2025</div></div></div>
+            <div class="ri"><div class="ri-ic" style="background:#e8f0fe">📊</div><div><div class="ri-name">Math Practice Set.xlsx</div><div class="ri-sub">Uploaded Feb 2025</div></div></div>
+          </div>
+          <div id="rvideos" style="display:none">
+            <div class="ri"><div class="ri-ic" style="background:#fce8e6">▶️</div><div><div class="ri-name">Organic Chemistry Explained</div><div class="ri-sub">52 min</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UNLOCK FLASH SCREEN -->
+<div id="unlock-screen" class="screen">
+  <div class="uf-icon" id="uf-icon">🔐</div>
+  <div class="uf-text">Secret space unlocked</div>
+  <div class="uf-sub">just for the two of you 💌</div>
+</div>
+
+<!-- CHAT SCREEN -->
+<div id="chat-screen" class="screen">
+  <div class="chat-head">
+    <div class="ch-left">
+      <div class="ch-av av-pink">🌸</div>
+      <div>
+        <div class="ch-name">Private Notes</div>
+        <div class="ch-sub">just the two of us ✨</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goStudy()">← Back</button>
+  </div>
+
+  <div class="who-bar">
+    <span>You are:</span>
+    <button class="who-pill wp-a sel" id="wp-a" onclick="setWho('a')">🌸 You</button>
+    <button class="who-pill wp-b" id="wp-b" onclick="setWho('b')">💙 Them</button>
+  </div>
+
+  <div class="msgs-area" id="msgs-area">
+    <div class="date-sep">— today —</div>
+    <div class="empty-msg" id="empty-msg">say something... 💌</div>
+  </div>
+
+  <div class="eq-bar">
+    <span class="eq" onclick="addE('💕')">💕</span>
+    <span class="eq" onclick="addE('🥺')">🥺</span>
+    <span class="eq" onclick="addE('🌸')">🌸</span>
+    <span class="eq" onclick="addE('✨')">✨</span>
+    <span class="eq" onclick="addE('😭')">😭</span>
+    <span class="eq" onclick="addE('💌')">💌</span>
+    <span class="eq" onclick="addE('🫶')">🫶</span>
+    <span class="eq" onclick="addE('🌙')">🌙</span>
+    <span class="eq" onclick="addE('🍓')">🍓</span>
+  </div>
+  <div class="inp-row">
+    <input class="c-inp" id="cinp" placeholder="say something sweet..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+    <button class="send-b" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<script>
+/* ── QUOTES ── */
+const qs=[
+  {q:"An investment in knowledge pays the best interest.",a:"— Benjamin Franklin"},
+  {q:"The secret of getting ahead is getting started.",a:"— Mark Twain"},
+  {q:"Study hard what interests you the most.",a:"— Richard Feynman"},
+  {q:"Success is the sum of small efforts, repeated.",a:"— Robert Collier"},
+  {q:"The more that you read, the more things you will know.",a:"— Dr. Seuss"},
+  {q:"Education is the passport to the future.",a:"— Malcolm X"},
+  {q:"Learning must be sought with ardor.",a:"— Abigail Adams"},
+];
+const q=qs[new Date().getDay()%qs.length];
+document.getElementById('dquote').innerHTML=`"${q.q}"<div class="quote-src">${q.a}</div>`;
+
+/* ── TASKS ── */
+const tasks=[
+  {t:"Review Chapter 5 – Photosynthesis",due:"Today",done:false},
+  {t:"Complete Math problem set #12",due:"Today",done:true},
+  {t:"Read pages 80–110 History",due:"Tomorrow",done:false},
+  {t:"Practice essay outline for English",due:"Wed",done:false},
+  {t:"Watch chemistry lab video",due:"Thu",done:true},
+];
+function renderTasks(){
+  document.getElementById('task-list').innerHTML=tasks.map((t,i)=>`
+    <div class="task-item" onclick="tasks[${i}].done=!tasks[${i}].done;renderTasks()">
+      <div class="tcheck${t.done?' done':''}">${t.done?'✓':''}</div>
+      <span class="task-text${t.done?' done':''}">${t.t}</span>
+      <span class="task-due">${t.due}</span>
+    </div>`).join('');
+}
+renderTasks();
+
+/* ── SUBJECTS ── */
+const subjs=[
+  {n:'Mathematics',c:'#5060c0',p:72},{n:'Biology',c:'#4a9a6a',p:58},
+  {n:'History',c:'#c07040',p:85},{n:'Chemistry',c:'#b04060',p:44},
+  {n:'English',c:'#7040b0',p:90},{n:'Physics',c:'#4080b0',p:61},
+];
+document.getElementById('subj-grid').innerHTML=subjs.map(s=>`
+  <div class="subject-card">
+    <div class="sc-accent" style="background:${s.c}"></div>
+    <div class="sc-name">${s.n}</div>
+    <div class="sc-pct">${s.p}% complete</div>
+    <div class="pbar"><div class="pfill" style="width:${s.p}%;background:${s.c}"></div></div>
+  </div>`).join('');
+
+/* ── PANELS ── */
+function showPanel(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('panel-'+name).classList.add('show');
+  if(btn){document.querySelectorAll('.tnav').forEach(b=>b.classList.remove('act'));btn.classList.add('act');}
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('act'));
+}
+
+/* ── RESOURCE TABS ── */
+function resTab(btn,id){
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('act'));btn.classList.add('act');
+  ['rlinks','rfiles','rvideos'].forEach(k=>document.getElementById(k).style.display=k===id?'block':'none');
+}
+
+/* ── NOTES ── */
+let notes=[];
+try{notes=JSON.parse(localStorage.getItem('sl2_notes')||'[]');}catch(e){}
+function renderNotes(list){
+  const el=document.getElementById('notes-list');
+  if(!list.length){el.innerHTML='<div style="font-size:12px;color:#bbb;text-align:center;padding:14px">No notes yet.</div>';return;}
+  el.innerHTML=list.map(n=>`<div class="note-pill">${n.text.replace(/</g,'&lt;')}<div class="note-date">${n.date}</div></div>`).join('');
+}
+function saveNote(){
+  const v=document.getElementById('note-ta').value.trim();if(!v)return;
+  notes.unshift({text:v,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});
+  try{localStorage.setItem('sl2_notes',JSON.stringify(notes));}catch(e){}
+  document.getElementById('note-ta').value='';
+  renderNotes(notes);
+}
+function filterNotes(){
+  const q=document.getElementById('nsearch').value.toLowerCase();
+  renderNotes(notes.filter(n=>n.text.toLowerCase().includes(q)));
+}
+renderNotes(notes);
+
+/* ══════════════════════════════════════════
+   SECRET UNLOCK SYSTEM
+   Method 1: type "hiilove" on keyboard (desktop)
+   Method 2: long-press the logo (1.5s) — mobile friendly
+   Method 3: tap avatar button 5× quickly
+   Method 4: tap Settings 4× quickly
+   Method 5: tap stat cards in order: tasks→score→streak
+══════════════════════════════════════════ */
+
+/* keyboard */
+let kbuf='';
+document.addEventListener('keydown',(e)=>{
+  const active=document.activeElement;
+  if(active&&(active.tagName==='INPUT'||active.tagName==='TEXTAREA'))return;
+  kbuf=(kbuf+e.key.toLowerCase()).slice(-10);
+  if(kbuf.includes('hiilove')){kbuf='';triggerUnlock();}
+});
+
+/* long-press logo */
+let lpTimer=null;
+const logo=document.getElementById('logo');
+logo.addEventListener('mousedown',()=>{lpTimer=setTimeout(triggerUnlock,1500);});
+logo.addEventListener('touchstart',()=>{lpTimer=setTimeout(triggerUnlock,1500);},{passive:true});
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>
+  logo.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true})
+);
+
+/* avatar 5× */
+let avC=0,avT=null;
+function avClick(){
+  avC++;clearTimeout(avT);
+  avT=setTimeout(()=>{avC=0;},900);
+  if(avC>=5){avC=0;triggerUnlock();}
+}
+
+/* settings 4× */
+let setC=0,setT=null;
+function settingsClick(){
+  setC++;clearTimeout(setT);
+  setT=setTimeout(()=>{setC=0;},800);
+  if(setC>=4){setC=0;triggerUnlock();}
+}
+
+/* stat card sequence: tasks → score → streak */
+const SEQ=['tasks','score','streak'];
+let seqBuf=[];
+function statClick(name){
+  seqBuf.push(name);
+  if(seqBuf.length>SEQ.length)seqBuf=seqBuf.slice(-SEQ.length);
+  if(JSON.stringify(seqBuf)===JSON.stringify(SEQ)){seqBuf=[];triggerUnlock();}
+}
+
+/* TRIGGER */
+let busy=false;
+function triggerUnlock(){
+  if(busy)return;busy=true;
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [440,554,659,880].forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=f;
+      const t=ctx.currentTime+i*0.11;
+      g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+      o.start(t);o.stop(t+0.4);
+    });
+  }catch(e){}
+  showScreen('unlock-screen');
+  setTimeout(()=>{
+    showScreen('chat-screen');
+    loadMsgs();
+    busy=false;
+  },2000);
+}
+
+/* ── SCREENS ── */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goStudy(){showScreen('study-screen');}
+
+/* ── CHAT ── */
+let who='a';
+function setWho(w){
+  who=w;
+  document.getElementById('wp-a').className='who-pill wp-a'+(w==='a'?' sel':'');
+  document.getElementById('wp-b').className='who-pill wp-b'+(w==='b'?' sel':'');
+}
+function addE(e){const i=document.getElementById('cinp');i.value+=e;i.focus();}
+
+function getMsgs(){try{return JSON.parse(localStorage.getItem('sl2_chat')||'[]');}catch(e){return[];}}
+function saveMsgs(m){try{localStorage.setItem('sl2_chat',JSON.stringify(m));}catch(e){}}
+
+function sendMsg(){
+  const i=document.getElementById('cinp'),txt=i.value.trim();
+  if(!txt)return;i.value='';
+  const msgs=getMsgs();
+  msgs.push({who,text:txt,ts:Date.now()});
+  saveMsgs(msgs);
+  renderMsgs(msgs);
+}
+
+function loadMsgs(){renderMsgs(getMsgs());}
+
+function renderMsgs(msgs){
+  const area=document.getElementById('msgs-area');
+  area.innerHTML='<div class="date-sep">— today —</div>';
+  if(!msgs.length){
+    area.innerHTML+='<div class="empty-msg">say something... 💌</div>';
+    return;
+  }
+  msgs.forEach(m=>{
+    const row=document.createElement('div');
+    row.className='msg-row'+(m.who==='b'?' right':'');
+    const av=document.createElement('div');
+    av.className='m-av '+(m.who==='a'?'av-pink':'av-blue');
+    av.textContent=m.who==='a'?'🌸':'💙';
+    const b=document.createElement('div');
+    b.className='bubble '+(m.who==='a'?'ba':'bb');
+    b.innerHTML=m.text.replace(/</g,'&lt;')+'<span class="b-time">'+new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>';
+    row.appendChild(av);row.appendChild(b);
+    area.appendChild(row);
+  });
+  setTimeout(()=>{area.scrollTop=area.scrollHeight;},30);
+}
+</script>
